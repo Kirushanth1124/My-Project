@@ -28,7 +28,7 @@ namespace Car_Rental_Management.Controllers
         // GET: Customer/ViewCars
         public async Task<IActionResult> ViewCars()
         {
-            var cars = await _db.CarModals.ToListAsync();
+            var cars = await _db.CarModels.ToListAsync();
             return View(cars);
         }
 
@@ -38,7 +38,7 @@ namespace Car_Rental_Management.Controllers
             if (id == null)
                 return NotFound();
 
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car == null)
                 return NotFound();
 
@@ -50,7 +50,7 @@ namespace Car_Rental_Management.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookCar(int id, DateTime startDate, DateTime endDate)
         {
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car == null)
                 return NotFound();
 

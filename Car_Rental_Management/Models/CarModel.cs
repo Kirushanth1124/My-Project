@@ -3,7 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Car_Rental_Management.Models
 {
-    public class CarModal
+    [Table("CarModels")]
+    public class CarModel
     {
         [Key]
         public int CarModelId { get; set; }
@@ -22,7 +23,7 @@ namespace Car_Rental_Management.Models
 
         [Required]
         [StringLength(50)]
-        public string TransmissionType { get; set; } 
+        public string TransmissionType { get; set; }
 
         [Required]
         public int SeatingCapacity { get; set; }
@@ -30,9 +31,12 @@ namespace Car_Rental_Management.Models
         [Required]
         [Column(TypeName = "decimal(18,2)")]
         public decimal PricePerDay { get; set; }
+
         [Required]
+        [StringLength(255)]
+        public string ImageName { get; set; } = "default-car.jpg";
 
-        public ICollection<Car> Cars { get; set; }
-
+        public virtual ICollection<Car> Cars { get; set; } = new List<Car>();
+        public virtual ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     }
 }

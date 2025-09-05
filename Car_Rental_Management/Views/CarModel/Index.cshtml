@@ -1,52 +1,92 @@
-﻿@model IEnumerable<Car_Rental_Management.ViewModels.CarModelViewModel>
+﻿@model List<Car_Rental_Management.ViewModels.CarModelViewModel>
 
 @{
-    ViewData["Title"] = "Car Model List";
+    ViewData["Title"] = "Car Models";
 }
 
-<h2 class="text-primary">Car Models</h2>
+<h2 class="text-primary mb-4 text-center">Available Car Models</h2>
 
-<p>
-    <a asp-action="Create" class="btn btn-success">+ Add New Car Model</a>
-</p>
+<div class="mb-4 text-end">
+    <a asp-action="Create" class="btn btn-success btn-lg shadow-sm">
+        <i class="bi bi-plus-circle me-2"></i>Add New Car
+    </a>
+</div>
 
-<table class="table table-bordered table-striped">
-    <thead class="table-dark">
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.First().ModelName)</th>
-            <th>@Html.DisplayNameFor(model => model.First().Manufacturer)</th>
-            <th>@Html.DisplayNameFor(model => model.First().Year)</th>
-            <th>@Html.DisplayNameFor(model => model.First().TransmissionType)</th>
-            <th>@Html.DisplayNameFor(model => model.First().SeatingCapacity)</th>
-            <th>@Html.DisplayNameFor(model => model.First().PricePerDay)</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model != null && Model.Any())
+<div class="row g-4">
+    @if (Model != null && Model.Count > 0)
+    {
+        @foreach (var car in Model)
         {
-            foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.ModelName</td>
-                    <td>@item.Manufacturer</td>
-                    <td>@item.Year</td>
-                    <td>@item.TransmissionType</td>
-                    <td>@item.SeatingCapacity</td>
-                    <td>Rs. @item.PricePerDay.ToString("N2")</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.CarModelId" class="btn btn-sm btn-primary">Edit</a>
-                        <a asp-action="Details" asp-route-id="@item.CarModelId" class="btn btn-sm btn-info">View</a>
-                        <a asp-action="Delete" asp-route-id="@item.CarModelId" class="btn btn-sm btn-danger">Delete</a>
-                    </td>
-                </tr>
-            }
+            <div class="col-md-4">
+                <div class="card h-100 shadow-lg border-0 hover-shadow transition" style="transition: transform 0.3s, box-shadow 0.3s;">
+                    <div class="position-relative overflow-hidden" style="height:200px;">
+                        <img class="card-img-top w-100 h-100 object-fit-cover"
+                             src="~/Images/cars/@(string.IsNullOrEmpty(car.ImageName) ? "default-car.jpg" : car.ImageName)"
+                             alt="@car.ModelName" />
+                        <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center bg-dark bg-opacity-50 opacity-0 hover-opacity transition">
+                            <a asp-action="Details" asp-route-id="@car.CarModelId" class="btn btn-info btn-sm mx-1">View</a>
+                            <a asp-action="Edit" asp-route-id="@car.CarModelId" class="btn btn-primary btn-sm mx-1">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@car.CarModelId" class="btn btn-danger btn-sm mx-1">Delete</a>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">@car.ModelName</h5>
+                        <p class="card-text mb-1">
+                            <span class="fw-bold">Manufacturer:</span> @car.Manufacturer
+                        </p>
+                        <p class="card-text mb-1">
+                            <span class="fw-bold">Year:</span> @car.Year
+                        </p>
+                        <p class="card-text mb-1">
+                            <span class="fw-bold">Transmission:</span> @car.TransmissionType
+                        </p>
+                        <p class="card-text mb-1">
+                            <span class="fw-bold">Seating:</span> @car.SeatingCapacity
+                        </p>
+                        <p class="card-text mb-0 text-success fw-bold">
+                            Rs. @car.PricePerDay.ToString("N2") / Day
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 text-center d-md-none">
+                        <a asp-action="Details" asp-route-id="@car.CarModelId" class="btn btn-info btn-sm mx-1">View</a>
+                        <a asp-action="Edit" asp-route-id="@car.CarModelId" class="btn btn-primary btn-sm mx-1">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@car.CarModelId" class="btn btn-danger btn-sm mx-1">Delete</a>
+                    </div>
+                </div>
+            </div>
         }
-        else
-        {
-            <tr>
-                <td colspan="7" class="text-center text-muted">No car models available.</td>
-            </tr>
-        }
-    </tbody>
-</table>
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-warning text-center shadow-sm">
+                No car models found. Please <a asp-action="Create" class="fw-bold text-decoration-underline">add a new car</a>.
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .transition {
+        transition: all 0.3s ease-in-out;
+    }
+
+    .overlay {
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .hover-opacity:hover {
+        opacity: 1 !important;
+    }
+
+    .object-fit-cover {
+        object-fit: cover;
+    }
+</style>

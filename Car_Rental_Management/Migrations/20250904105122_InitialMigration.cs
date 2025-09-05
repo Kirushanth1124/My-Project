@@ -12,7 +12,7 @@ namespace Car_Rental_Management.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "CarModal",
+                name: "CarModels",
                 columns: table => new
                 {
                     CarModelId = table.Column<int>(type: "int", nullable: false)
@@ -22,11 +22,12 @@ namespace Car_Rental_Management.Migrations
                     Year = table.Column<int>(type: "int", nullable: false),
                     TransmissionType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     SeatingCapacity = table.Column<int>(type: "int", nullable: false),
-                    PricePerDay = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
+                    PricePerDay = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ImageName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CarModal", x => x.CarModelId);
+                    table.PrimaryKey("PK_CarModels", x => x.CarModelId);
                 });
 
             migrationBuilder.CreateTable(
@@ -46,6 +47,51 @@ namespace Car_Rental_Management.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Locations",
+                columns: table => new
+                {
+                    LocationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LocationName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Locations", x => x.LocationId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Payments",
+                columns: table => new
+                {
+                    PaymentId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BookingId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    PaymentMethod = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Payments", x => x.PaymentId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Username = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Password = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Role = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.UserId);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Cars",
                 columns: table => new
                 {
@@ -60,9 +106,9 @@ namespace Car_Rental_Management.Migrations
                 {
                     table.PrimaryKey("PK_Cars", x => x.CarId);
                     table.ForeignKey(
-                        name: "FK_Cars_CarModal_CarModelId",
+                        name: "FK_Cars_CarModels_CarModelId",
                         column: x => x.CarModelId,
-                        principalTable: "CarModal",
+                        principalTable: "CarModels",
                         principalColumn: "CarModelId",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -84,9 +130,9 @@ namespace Car_Rental_Management.Migrations
                 {
                     table.PrimaryKey("PK_Bookings", x => x.BookingId);
                     table.ForeignKey(
-                        name: "FK_Bookings_CarModal_CarModelId",
+                        name: "FK_Bookings_CarModels_CarModelId",
                         column: x => x.CarModelId,
-                        principalTable: "CarModal",
+                        principalTable: "CarModels",
                         principalColumn: "CarModelId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -130,13 +176,22 @@ namespace Car_Rental_Management.Migrations
                 name: "Bookings");
 
             migrationBuilder.DropTable(
+                name: "Locations");
+
+            migrationBuilder.DropTable(
+                name: "Payments");
+
+            migrationBuilder.DropTable(
+                name: "Users");
+
+            migrationBuilder.DropTable(
                 name: "Cars");
 
             migrationBuilder.DropTable(
                 name: "Customers");
 
             migrationBuilder.DropTable(
-                name: "CarModal");
+                name: "CarModels");
         }
     }
 }

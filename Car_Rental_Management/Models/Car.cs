@@ -13,7 +13,7 @@ namespace Car_Rental_Management.Models
         public int CarModelId { get; set; }  
 
         [ForeignKey("CarModelId")]
-        public CarModal CarModel { get; set; }  
+        public CarModel CarModel { get; set; }  
 
         [Required(ErrorMessage = "Car Name is required")]
         [MaxLength(100)]

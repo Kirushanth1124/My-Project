@@ -4,9 +4,18 @@
     ViewData["Title"] = "Car Model Details";
 }
 
-<h2 class="text-primary">Car Model Details</h2>
+<h2 class="text-primary mb-4">Car Model Details</h2>
 
-<div class="border p-4 bg-light rounded">
+<div class="border p-4 bg-light rounded shadow-sm">
+    <!-- Car Image -->
+    <div class="mb-3 text-center">
+        <img src="~/Images/cars/@(string.IsNullOrEmpty(Model.ImageName) ? "default-car.jpg" : Model.ImageName)"
+             alt="@Model.ModelName"
+             class="img-thumbnail"
+             style="max-width:250px;" />
+    </div>
+
+    <!-- Car Details -->
     <dl class="row">
         <dt class="col-sm-3">Model Name</dt>
         <dd class="col-sm-9">@Model.ModelName</dd>
@@ -27,6 +36,7 @@
         <dd class="col-sm-9">Rs. @Model.PricePerDay.ToString("N2")</dd>
     </dl>
 
+    <!-- Action Buttons -->
     <div class="form-group text-end mt-3">
         <a asp-action="Edit" asp-route-id="@Model.CarModelId" class="btn btn-primary">Edit</a>
         <a asp-action="Index" class="btn btn-secondary">Back to List</a>

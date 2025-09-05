@@ -45,7 +45,7 @@ namespace Car_Rental_Management.Controllers
         // GET: Booking/Create
         public IActionResult Create()
         {
-            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModals, "CarModelId", "ModelName");
+            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModels, "CarModelId", "ModelName");
             ViewData["CustomerId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.Customers, "CustomerId", "Name");
             return View();
         }
@@ -58,7 +58,7 @@ namespace Car_Rental_Management.Controllers
             if (ModelState.IsValid)
             {
                 int days = (booking.EndDate - booking.StartDate).Days;
-                var car = await DbContext.CarModals.FindAsync(booking.CarModelId);
+                var car = await DbContext.CarModels.FindAsync(booking.CarModelId);
                 booking.TotalPrice = days * car.PricePerDay;
 
                 DbContext.Add(booking);
@@ -66,7 +66,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }
@@ -81,7 +81,7 @@ namespace Car_Rental_Management.Controllers
             if (booking == null)
                 return NotFound();
 
-            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }
@@ -99,7 +99,7 @@ namespace Car_Rental_Management.Controllers
                 try
                 {
                     int days = (booking.EndDate - booking.StartDate).Days;
-                    var car = await DbContext.CarModals.FindAsync(booking.CarModelId);
+                    var car = await DbContext.CarModels.FindAsync(booking.CarModelId);
                     booking.TotalPrice = days * car.PricePerDay;
 
                     DbContext.Update(booking);
@@ -115,7 +115,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Car_Rental_Management.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250825082855_InitialMigration")]
+    [Migration("20250904105122_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />
@@ -59,7 +59,7 @@ namespace Car_Rental_Management.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("Car_Rental_Management.Models.Car", b =>
@@ -89,16 +89,21 @@ namespace Car_Rental_Management.Migrations
 
                     b.HasIndex("CarModelId");
 
-                    b.ToTable("Cars");
+                    b.ToTable("Cars", (string)null);
                 });
 
-            modelBuilder.Entity("Car_Rental_Management.Models.CarModal", b =>
+            modelBuilder.Entity("Car_Rental_Management.Models.CarModel", b =>
                 {
                     b.Property<int>("CarModelId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CarModelId"));
+
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("Manufacturer")
                         .IsRequired()
@@ -126,7 +131,7 @@ namespace Car_Rental_Management.Migrations
 
                     b.HasKey("CarModelId");
 
-                    b.ToTable("CarModal");
+                    b.ToTable("CarModels", (string)null);
                 });
 
             modelBuilder.Entity("Car_Rental_Management.Models.Customer", b =>
@@ -155,7 +160,84 @@ namespace Car_Rental_Management.Migrations
 
                     b.HasKey("CustomerId");
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("Car_Rental_Management.Models.Location", b =>
+                {
+                    b.Property<int>("LocationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LocationId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LocationName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("LocationId");
+
+                    b.ToTable("Locations", (string)null);
+                });
+
+            modelBuilder.Entity("Car_Rental_Management.Models.Payment", b =>
+                {
+                    b.Property<int>("PaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PaymentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("PaymentId");
+
+                    b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("Car_Rental_Management.Models.User", b =>
+                {
+                    b.Property<int>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserId"));
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("Car_Rental_Management.Models.Booking", b =>
@@ -164,8 +246,8 @@ namespace Car_Rental_Management.Migrations
                         .WithMany("Bookings")
                         .HasForeignKey("CarId");
 
-                    b.HasOne("Car_Rental_Management.Models.CarModal", "CarModel")
-                        .WithMany()
+                    b.HasOne("Car_Rental_Management.Models.CarModel", "CarModel")
+                        .WithMany("Bookings")
                         .HasForeignKey("CarModelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -183,7 +265,7 @@ namespace Car_Rental_Management.Migrations
 
             modelBuilder.Entity("Car_Rental_Management.Models.Car", b =>
                 {
-                    b.HasOne("Car_Rental_Management.Models.CarModal", "CarModel")
+                    b.HasOne("Car_Rental_Management.Models.CarModel", "CarModel")
                         .WithMany("Cars")
                         .HasForeignKey("CarModelId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -197,8 +279,10 @@ namespace Car_Rental_Management.Migrations
                     b.Navigation("Bookings");
                 });
 
-            modelBuilder.Entity("Car_Rental_Management.Models.CarModal", b =>
+            modelBuilder.Entity("Car_Rental_Management.Models.CarModel", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Cars");
                 });
 

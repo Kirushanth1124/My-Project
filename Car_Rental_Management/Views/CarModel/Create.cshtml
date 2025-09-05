@@ -4,63 +4,93 @@
     ViewData["Title"] = "Create Car Model";
 }
 
-<h2 class="text-primary">Create New Car Model</h2>
+<h2 class="text-primary mb-4 text-center">Add New Car Model</h2>
 
-<div class="row">
-    <div class="col-md-8 offset-md-2">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0 p-4 transition hover-shadow">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-            <div class="form-group mb-3">
-                <label asp-for="ModelName" class="form-label"></label>
-                <input asp-for="ModelName" class="form-control" />
-                <span asp-validation-for="ModelName" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="ModelName" class="form-label fw-bold"></label>
+                    <input asp-for="ModelName" class="form-control form-control-lg shadow-sm" />
+                    <span asp-validation-for="ModelName" class="text-danger"></span>
+                </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="Manufacturer" class="form-label"></label>
-                <input asp-for="Manufacturer" class="form-control" />
-                <span asp-validation-for="Manufacturer" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="Manufacturer" class="form-label fw-bold"></label>
+                    <input asp-for="Manufacturer" class="form-control form-control-lg shadow-sm" />
+                    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+                </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="Year" class="form-label"></label>
-                <input asp-for="Year" class="form-control" />
-                <span asp-validation-for="Year" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="Year" class="form-label fw-bold"></label>
+                    <input asp-for="Year" type="number" class="form-control form-control-lg shadow-sm" />
+                    <span asp-validation-for="Year" class="text-danger"></span>
+                </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="TransmissionType" class="form-label"></label>
-                <select asp-for="TransmissionType" class="form-control">
-                    <option value="">-- Select --</option>
-                    <option>Automatic</option>
-                    <option>Manual</option>
-                </select>
-                <span asp-validation-for="TransmissionType" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="TransmissionType" class="form-label fw-bold"></label>
+                    <select asp-for="TransmissionType" class="form-select form-select-lg shadow-sm">
+                        <option value="">-- Select --</option>
+                        <option value="Automatic">Automatic</option>
+                        <option value="Manual">Manual</option>
+                    </select>
+                    <span asp-validation-for="TransmissionType" class="text-danger"></span>
+                </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="SeatingCapacity" class="form-label"></label>
-                <input asp-for="SeatingCapacity" class="form-control" />
-                <span asp-validation-for="SeatingCapacity" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="SeatingCapacity" class="form-label fw-bold"></label>
+                    <input asp-for="SeatingCapacity" type="number" class="form-control form-control-lg shadow-sm" />
+                    <span asp-validation-for="SeatingCapacity" class="text-danger"></span>
+                </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="PricePerDay" class="form-label"></label>
-                <input asp-for="PricePerDay" class="form-control" />
-                <span asp-validation-for="PricePerDay" class="text-danger"></span>
-            </div>
+                <div class="form-group mb-3">
+                    <label asp-for="PricePerDay" class="form-label fw-bold"></label>
+                    <input asp-for="PricePerDay" type="number" step="0.01" class="form-control form-control-lg shadow-sm" />
+                    <span asp-validation-for="PricePerDay" class="text-danger"></span>
+                </div>
 
-            <div class="form-group text-end">
-                <button type="submit" class="btn btn-success">Create</button>
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </div>
-        </form>
+                <!-- Car Image Upload -->
+                <div class="form-group mb-4">
+                    <label class="form-label fw-bold">Upload Car Image</label>
+                    <input type="file" name="CarImage" class="form-control form-control-lg shadow-sm" accept=".jpg,.jpeg,.png" />
+                </div>
+
+                <div class="form-group text-center">
+                    <button type="submit" class="btn btn-success btn-lg shadow-sm me-2 transition hover-scale">
+                        <i class="bi bi-plus-circle me-1"></i> Add Car Model
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg shadow-sm transition hover-scale">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }
+
+<style>
+    .hover-shadow:hover {
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25) !important;
+        transform: translateY(-3px);
+        transition: all 0.3s ease-in-out;
+    }
+
+    .transition {
+        transition: all 0.3s ease-in-out;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.05);
+    }
+
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+    }
+</style>

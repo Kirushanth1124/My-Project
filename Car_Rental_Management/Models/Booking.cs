@@ -28,7 +28,7 @@ namespace Car_Rental_Management.Models
         [Column(TypeName = "decimal(18,2)")] 
         public decimal TotalPrice { get; set; }
 
-        public virtual CarModal CarModel { get; set; }
+        public virtual CarModel CarModel { get; set; }
         public virtual Customer Customer { get; set; }
     }
 }

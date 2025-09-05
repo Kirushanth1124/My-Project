@@ -1,6 +1,8 @@
 ﻿using Car_Rental_Management.Data;
 using Car_Rental_Management.Models;
 using Car_Rental_Management.ViewModels;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,16 +11,18 @@ namespace Car_Rental_Management.Controllers
     public class CarModelController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly IWebHostEnvironment _hostEnvironment;
 
-        public CarModelController(ApplicationDbContext db)
+        public CarModelController(ApplicationDbContext db, IWebHostEnvironment hostEnvironment)
         {
             _db = db;
+            _hostEnvironment = hostEnvironment;
         }
 
         // GET: CarModel
         public async Task<IActionResult> Index()
         {
-            var carModels = await _db.CarModals
+            var cars = await _db.CarModels
                 .Select(c => new CarModelViewModel
                 {
                     CarModelId = c.CarModelId,
@@ -27,10 +31,11 @@ namespace Car_Rental_Management.Controllers
                     Year = c.Year,
                     TransmissionType = c.TransmissionType,
                     SeatingCapacity = c.SeatingCapacity,
-                    PricePerDay = c.PricePerDay
+                    PricePerDay = c.PricePerDay,
+                    ImageName = c.ImageName
                 }).ToListAsync();
 
-            return View(carModels);
+            return View(cars);
         }
 
         // GET: CarModel/Create
@@ -42,25 +47,54 @@ namespace Car_Rental_Management.Controllers
         // POST: CarModel/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CarModelViewModel vm)
+        public async Task<IActionResult> Create(CarModelViewModel model, IFormFile CarImage)
         {
             if (ModelState.IsValid)
             {
-                var car = new CarModal
+                var carModel = new CarModel
                 {
-                    ModelName = vm.ModelName,
-                    Manufacturer = vm.Manufacturer,
-                    Year = vm.Year,
-                    TransmissionType = vm.TransmissionType,
-                    SeatingCapacity = vm.SeatingCapacity,
-                    PricePerDay = vm.PricePerDay
+                    ModelName = model.ModelName,
+                    Manufacturer = model.Manufacturer,
+                    Year = model.Year,
+                    TransmissionType = model.TransmissionType,
+                    SeatingCapacity = model.SeatingCapacity,
+                    PricePerDay = model.PricePerDay
                 };
 
-                _db.CarModals.Add(car);
+                // Save uploaded image
+                if (CarImage != null && CarImage.Length > 0)
+                {
+                    var folderPath = Path.Combine(_hostEnvironment.WebRootPath, "Images/cars");
+                    if (!Directory.Exists(folderPath))
+                        Directory.CreateDirectory(folderPath);
+
+                    var fileName = model.ModelName.ToLower()
+                        .Replace(" ", "-")
+                        .Replace("/", "-")
+                        .Replace("\\", "-") + Path.GetExtension(CarImage.FileName);
+
+                    var filePath = Path.Combine(folderPath, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CarImage.CopyToAsync(stream);
+                    }
+
+                    carModel.ImageName = fileName;
+                }
+                else
+                {
+                    carModel.ImageName = "default-car.jpg";
+                }
+
+                _db.CarModels.Add(carModel);
                 await _db.SaveChangesAsync();
+
+                // Redirect after POST (PRG pattern)
                 return RedirectToAction(nameof(Index));
             }
-            return View(vm);
+
+            return View(model);
         }
 
         // GET: CarModel/Edit/5
@@ -68,7 +102,7 @@ namespace Car_Rental_Management.Controllers
         {
             if (id == null) return NotFound();
 
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car == null) return NotFound();
 
             var vm = new CarModelViewModel
@@ -79,7 +113,8 @@ namespace Car_Rental_Management.Controllers
                 Year = car.Year,
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
-                PricePerDay = car.PricePerDay
+                PricePerDay = car.PricePerDay,
+                ImageName = car.ImageName
             };
 
             return View(vm);
@@ -88,13 +123,13 @@ namespace Car_Rental_Management.Controllers
         // POST: CarModel/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, CarModelViewModel vm)
+        public async Task<IActionResult> Edit(int id, CarModelViewModel vm, IFormFile CarImage)
         {
             if (id != vm.CarModelId) return NotFound();
 
             if (ModelState.IsValid)
             {
-                var car = await _db.CarModals.FindAsync(id);
+                var car = await _db.CarModels.FindAsync(id);
                 if (car == null) return NotFound();
 
                 car.ModelName = vm.ModelName;
@@ -104,16 +139,29 @@ namespace Car_Rental_Management.Controllers
                 car.SeatingCapacity = vm.SeatingCapacity;
                 car.PricePerDay = vm.PricePerDay;
 
-                try
+                if (CarImage != null && CarImage.Length > 0)
                 {
-                    _db.Update(car);
-                    await _db.SaveChangesAsync();
+                    var folderPath = Path.Combine(_hostEnvironment.WebRootPath, "Images/cars");
+                    if (!Directory.Exists(folderPath))
+                        Directory.CreateDirectory(folderPath);
+
+                    var fileName = vm.ModelName.ToLower()
+                        .Replace(" ", "-")
+                        .Replace("/", "-")
+                        .Replace("\\", "-") + Path.GetExtension(CarImage.FileName);
+
+                    var filePath = Path.Combine(folderPath, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CarImage.CopyToAsync(stream);
+                    }
+
+                    car.ImageName = fileName;
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!CarModelExists(car.CarModelId)) return NotFound();
-                    else throw;
-                }
+
+                _db.Update(car);
+                await _db.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
@@ -126,7 +174,7 @@ namespace Car_Rental_Management.Controllers
         {
             if (id == null) return NotFound();
 
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car == null) return NotFound();
 
             var vm = new CarModelViewModel
@@ -137,7 +185,8 @@ namespace Car_Rental_Management.Controllers
                 Year = car.Year,
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
-                PricePerDay = car.PricePerDay
+                PricePerDay = car.PricePerDay,
+                ImageName = car.ImageName
             };
 
             return View(vm);
@@ -148,12 +197,13 @@ namespace Car_Rental_Management.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car != null)
             {
-                _db.CarModals.Remove(car);
+                _db.CarModels.Remove(car);
                 await _db.SaveChangesAsync();
             }
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -162,7 +212,7 @@ namespace Car_Rental_Management.Controllers
         {
             if (id == null) return NotFound();
 
-            var car = await _db.CarModals.FindAsync(id);
+            var car = await _db.CarModels.FindAsync(id);
             if (car == null) return NotFound();
 
             var vm = new CarModelViewModel
@@ -173,15 +223,11 @@ namespace Car_Rental_Management.Controllers
                 Year = car.Year,
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
-                PricePerDay = car.PricePerDay
+                PricePerDay = car.PricePerDay,
+                ImageName = car.ImageName
             };
 
             return View(vm);
-        }
-
-        private bool CarModelExists(int id)
-        {
-            return _db.CarModals.Any(e => e.CarModelId == id);
         }
     }
 }

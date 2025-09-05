@@ -46,7 +46,7 @@ namespace Car_Rental_Management.Controllers
         // GET: Car_Booking/Create
         public IActionResult Create()
         {
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName");
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName");
             ViewData["CustomerId"] = new SelectList(DbContext.Customers, "CustomerId", "Name");
             return View();
         }
@@ -64,7 +64,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }
@@ -79,7 +79,7 @@ namespace Car_Rental_Management.Controllers
             if (booking == null)
                 return NotFound();
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }
@@ -110,7 +110,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", booking.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", booking.CarModelId);
             ViewData["CustomerId"] = new SelectList(DbContext.Customers, "CustomerId", "Name", booking.CustomerId);
             return View(booking);
         }

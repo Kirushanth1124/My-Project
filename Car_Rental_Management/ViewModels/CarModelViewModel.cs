@@ -5,15 +5,13 @@ namespace Car_Rental_Management.ViewModels
     public class CarModelViewModel
     {
         [Key]
-      
         public int CarModelId { get; set; }
 
         [Required]
         [Display(Name = "Model Name")]
         public string ModelName { get; set; }
 
-        [Required (ErrorMessage ="Please Enter the Menufacturer")]
-        [Display(Name = "Manufacturer")]
+        [Required(ErrorMessage = "Please Enter the Manufacturer")]
         public string Manufacturer { get; set; }
 
         [Required]
@@ -32,6 +30,7 @@ namespace Car_Rental_Management.ViewModels
         [Required]
         [Display(Name = "Price Per Day (Rs.)")]
         public decimal PricePerDay { get; set; }
-        
+
+        public string ImageName { get; set; }
     }
 }

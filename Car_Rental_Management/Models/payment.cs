@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Car_Rental_Management.Models
@@ -13,6 +14,8 @@ namespace Car_Rental_Management.Models
 
         [Required]
         [Range(0, double.MaxValue, ErrorMessage = "Amount must be greater than 0")]
+
+        [Precision(18, 2)]
         public decimal Amount { get; set; }
 
         [Required]

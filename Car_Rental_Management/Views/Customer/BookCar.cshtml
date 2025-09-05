@@ -1,15 +1,24 @@
-﻿@model Car_Rental_Management.Models.CarModal
+﻿@model Car_Rental_Management.Models.CarModel
 
 @{
     ViewData["Title"] = "Book Car";
     Layout = "_CustomerLayout";
 }
 
-<h2 class="mt-4 mb-3">Book @Model.Manufacturer @Model.ModelName (@Model.Year)</h2>
+<h2 class="mt-4 mb-3 text-center text-primary">
+    Book @Model.Manufacturer @Model.ModelName (@Model.Year)
+</h2>
 
-<div class="card shadow-sm p-4" style="max-width: 600px;">
+<div class="card shadow-lg p-4 mx-auto" style="max-width: 600px; border-radius: 15px;">
     <form asp-action="BookCar" method="post">
         <input type="hidden" asp-for="CarModelId" />
+
+        <div class="mb-3">
+            <label class="form-label">Car</label>
+            <input class="form-control"
+                   value="@($"{Model.Manufacturer} {Model.ModelName} ({Model.Year})")"
+                   disabled />
+        </div>
 
         <div class="mb-3">
             <label class="form-label">Start Date</label>
@@ -37,3 +46,15 @@
         </div>
     }
 </div>
+
+<style>
+    .card {
+
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+</style>

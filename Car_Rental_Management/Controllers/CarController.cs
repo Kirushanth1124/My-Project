@@ -41,7 +41,7 @@ namespace Car_Rental_Management.Controllers
         // GET: Car/Create
         public IActionResult Create()
         {
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName");
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName");
             return View();
         }
 
@@ -57,7 +57,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", car.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", car.CarModelId);
             return View(car);
         }
 
@@ -69,7 +69,7 @@ namespace Car_Rental_Management.Controllers
             var car = await DbContext.Cars.FindAsync(id);
             if (car == null) return NotFound();
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", car.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", car.CarModelId);
             return View(car);
         }
 
@@ -97,7 +97,7 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["CarModelId"] = new SelectList(DbContext.CarModals, "CarModelId", "ModelName", car.CarModelId);
+            ViewData["CarModelId"] = new SelectList(DbContext.CarModels, "CarModelId", "ModelName", car.CarModelId);
             return View(car);
         }
 
