@@ -1,30 +1,109 @@
 ﻿@model Car_Rental_Management.Models.Customer
 
-<h2>Customer Registration</h2>
+@{
+    ViewData["Title"] = "Customer Registration";
+    Layout = "_Layout";
+}
 
-<form asp-action="Register" method="post">
-    <div>
-        <label>Name</label>
-        <input asp-for="Name" required />
-    </div>
-    <div>
-        <label>Email</label>
-        <input asp-for="Email" type="email" required />
-    </div>
-    <div>
-        <label>Password</label>
-        <input asp-for="Password" type="password" required />
-    </div>
-    <div>
-        <label>Phone Number</label>
-        <input asp-for="PhoneNumber" required />
-    </div>
-    <div style="margin-top:10px;">
-        <button type="submit">Register</button>
-    </div>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg rounded-4 p-4">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Register as Customer</h2>
+                    <p class="text-muted">Create your account to book your dream car!</p>
+                </div>
 
-    @if (ViewBag.Error != null)
-    {
-        <p style="color:red">@ViewBag.Error</p>
+                <form asp-action="Register" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="Username" class="form-label">Full Name</label>
+                        <input asp-for="Username" class="form-control form-control-lg" placeholder="Enter your name" required />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address</label>
+                        <input asp-for="Email" type="email" class="form-control form-control-lg" placeholder="Enter your email" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 position-relative">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="Enter password" required id="passwordInput" />
+                            <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                                <i class="bi bi-eye-fill"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="form-control form-control-lg" placeholder="Enter phone number" required />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">Register Now</button>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger mt-3">@ViewBag.Error</div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+                    }
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="small text-muted">Already have an account? <a asp-controller="Account" asp-action="Login">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Password toggle script -->
+@section Scripts {
+    <script>
+        const toggleBtn = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('passwordInput');
+
+        toggleBtn.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('bi-eye-slash-fill');
+            this.querySelector('i').classList.toggle('bi-eye-fill');
+        });
+    </script>
+}
+
+<style>
+    body {
+        background: #f8f9fa;
     }
-</form>
+
+    .card {
+        border: none;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .btn-primary {
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(13, 110, 253, 0.4);
+        }
+</style>

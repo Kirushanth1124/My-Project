@@ -18,6 +18,8 @@ namespace Car_Rental_Management.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Location> Locations { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<Admin> Admins { get; set; }
+        public DbSet<Staff> Staffs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,11 +56,11 @@ namespace Car_Rental_Management.Data
                 .HasForeignKey(b => b.CarModelId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Booking>()
+            /*modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Customer)
                 .WithMany(c => c.Bookings)
                 .HasForeignKey(b => b.CustomerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Cascade);*/
         }
     }
 }

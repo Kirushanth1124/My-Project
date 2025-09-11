@@ -16,18 +16,18 @@ namespace Car_Rental_Management.Controllers
             _db = db;
         }
 
-        // GET: Account/Login
+        // ===== GET: Account/Login =====
+        [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
-        // POST: Account/Login
+        // ===== POST: Account/Login =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Login(string email, string password)
         {
-            // Trim spaces
             email = email?.Trim();
             password = password?.Trim();
 
@@ -37,61 +37,79 @@ namespace Car_Rental_Management.Controllers
                 return View();
             }
 
-            // Check database
-            var customer = _db.Customers
-                .AsEnumerable()  // fetch into memory for case-insensitive comparison
-                .FirstOrDefault(c => c.Email.Equals(email, StringComparison.OrdinalIgnoreCase)
-                                     && c.Password == password);
+            // ===== Check Admin =====
+            var admin = _db.Admins.FirstOrDefault(a => a.Email == email && a.Password == password);
+            if (admin != null)
+            {
+                HttpContext.Session.SetInt32("UserId", admin.AdminId);
+                HttpContext.Session.SetString("Role", "Admin");
+                HttpContext.Session.SetString("UserName", admin.Username);
+                return RedirectToAction("Index", "AdminDashboard");
+            }
 
+            // ===== Check Staff =====
+            var staff = _db.Staffs.FirstOrDefault(s => s.Email == email && s.Password == password);
+            if (staff != null)
+            {
+                HttpContext.Session.SetInt32("UserId", staff.StaffId);
+                HttpContext.Session.SetString("Role", "Staff");
+                HttpContext.Session.SetString("UserName", staff.Username);
+                return RedirectToAction("Index", "StaffDashboard");
+            }
+
+            // ===== Check Customer =====
+            var customer = _db.Customers.FirstOrDefault(c => c.Email == email && c.Password == password);
             if (customer != null)
             {
                 HttpContext.Session.SetInt32("CustomerId", customer.CustomerId);
-                HttpContext.Session.SetString("CustomerEmail", customer.Email);
-                return RedirectToAction("Index", "Customer");
+                HttpContext.Session.SetString("Role", "Customer");
+                HttpContext.Session.SetString("CustomerName", customer.Username);
+                return RedirectToAction("ViewCars", "Customer");
             }
 
+            // ===== Invalid Login =====
             ViewBag.Error = "Invalid email or password!";
             return View();
         }
 
-
-
-
-        // GET: Account/Register
+        // ===== GET: Account/Register =====
+        [HttpGet]
         public IActionResult Register()
         {
             return View();
         }
 
-        // POST: Account/Register
+        // ===== POST: Account/Register =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(Customer customer)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                // Check if email already exists
-                var existingCustomer = _db.Customers.FirstOrDefault(c => c.Email == customer.Email);
-                if (existingCustomer != null)
-                {
-                    ViewBag.Error = "Email already registered!";
-                    return View(customer);
-                }
-
-                _db.Customers.Add(customer);
-                await _db.SaveChangesAsync();
-
-                // Optional: login immediately after registration
-                HttpContext.Session.SetInt32("CustomerId", customer.CustomerId);
-                HttpContext.Session.SetString("CustomerEmail", customer.Email);
-
-                return RedirectToAction("Index", "Customer");
+                return View(customer);
             }
 
-            return View(customer);
+            // Check if email already exists
+            var existingCustomer = _db.Customers.FirstOrDefault(c => c.Email == customer.Email);
+            if (existingCustomer != null)
+            {
+                ViewBag.Error = "Email already registered!";
+                return View(customer);
+            }
+
+            _db.Customers.Add(customer);
+            await _db.SaveChangesAsync();
+
+            // Auto-login after registration for Customer
+            HttpContext.Session.SetInt32("CustomerId", customer.CustomerId);
+            HttpContext.Session.SetString("Role", "Customer");
+            HttpContext.Session.SetString("CustomerName", customer.Username);
+
+            return RedirectToAction("ViewCars", "Customer");
         }
 
-        // GET: Account/Logout
+        // ===== Logout =====
+        [HttpGet]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();

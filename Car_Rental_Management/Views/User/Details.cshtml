@@ -1,31 +1,62 @@
-﻿@model Car_Rental_Management.Models.Payment
+﻿@model Car_Rental_Management.Models.User
 
 @{
-    ViewData["Title"] = "Payment Details";
+    ViewData["Title"] = "User Details";
+    Layout = "_Layout";
 }
 
-<h2 class="text-primary mb-4">Payment Details</h2>
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">User Details</h2>
 
-<div class="border p-4 bg-light rounded">
-    <dl class="row">
-        <dt class="col-sm-3">Payment ID</dt>
-        <dd class="col-sm-9">@Model.PaymentId</dd>
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">User ID</dt>
+                <dd class="col-sm-9">@Model.UserId</dd>
 
-        <dt class="col-sm-3">Booking ID</dt>
-        <dd class="col-sm-9">@Model.BookingId</dd>
+                <dt class="col-sm-3">Username</dt>
+                <dd class="col-sm-9">@Model.Username</dd>
 
-        <dt class="col-sm-3">Amount</dt>
-        <dd class="col-sm-9">Rs. @Model.Amount.ToString("N2")</dd>
+                <dt class="col-sm-3">Role</dt>
+                <dd class="col-sm-9">@Model.Role</dd>
 
-        <dt class="col-sm-3">Payment Method</dt>
-        <dd class="col-sm-9">@Model.PaymentMethod</dd>
+                <dt class="col-sm-3">Password</dt>
+                <dd class="col-sm-9">
+                    <span id="passwordText" class="text-muted">••••••</span>
+                    <i class="bi bi-eye" id="togglePassword" style="cursor:pointer; margin-left:10px;"></i>
+                </dd>
+            </dl>
+        </div>
+    </div>
 
-        <dt class="col-sm-3">Payment Date</dt>
-        <dd class="col-sm-9">@Model.PaymentDate.ToString("dd-MM-yyyy HH:mm")</dd>
-    </dl>
-
-    <div class="text-end mt-3">
-        <a asp-action="Edit" asp-route-id="@Model.PaymentId" class="btn btn-primary">Edit</a>
-        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    <div class="mt-4 text-end">
+        <a asp-action="Edit" asp-route-id="@Model.UserId" class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Back to List
+        </a>
     </div>
 </div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+<script>
+    const toggle = document.getElementById('togglePassword');
+    const pwdText = document.getElementById('passwordText');
+    let hidden = true;
+
+    toggle.addEventListener('click', () => {
+        if (hidden) {
+            pwdText.textContent = "@Model.Password"; 
+            toggle.classList.remove('bi-eye');
+            toggle.classList.add('bi-eye-slash');
+        } else {
+            pwdText.textContent = "••••••";
+            toggle.classList.remove('bi-eye-slash');
+            toggle.classList.add('bi-eye');
+        }
+        hidden = !hidden;
+    });
+</script>

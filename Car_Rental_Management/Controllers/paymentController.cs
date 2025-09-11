@@ -34,10 +34,16 @@ namespace Car_Rental_Management.Controllers
             return View(payment);
         }
 
-        // GET: Payment/Create
-        public IActionResult Create()
+        // GET: Payment/Create?bookingId=1&amount=5000
+        public IActionResult Create(int bookingId, decimal amount)
         {
-            return View();
+            var payment = new Payment
+            {
+                BookingId = bookingId,
+                Amount = amount,
+                PaymentDate = DateTime.Now
+            };
+            return View(payment);
         }
 
         // POST: Payment/Create
@@ -47,12 +53,16 @@ namespace Car_Rental_Management.Controllers
         {
             if (ModelState.IsValid)
             {
+                payment.PaymentDate = DateTime.Now;
                 _context.Add(payment);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+
+                // Redirect to MyBookings or Payment Confirmation
+                return RedirectToAction("MyBookings", "Customer");
             }
             return View(payment);
         }
+
 
         // GET: Payment/Edit/5
         public async Task<IActionResult> Edit(int id)

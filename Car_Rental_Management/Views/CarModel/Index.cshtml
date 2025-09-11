@@ -31,18 +31,19 @@
                     </div>
 
                     <div class="card-body">
-                        <h5 class="card-title text-truncate">@car.ModelName</h5>
+                        <h5 class="card-title text-truncate">@car.ModelName (@car.CarType)</h5>
+                        <p class="card-text mb-1"><span class="fw-bold">Manufacturer:</span> @car.Manufacturer</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Year:</span> @car.Year</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Transmission:</span> @car.TransmissionType</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Seating:</span> @car.SeatingCapacity</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Fuel:</span> @car.FuelType</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Color:</span> @car.Color</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Location:</span> @car.Location</p>
+                        <p class="card-text mb-1"><span class="fw-bold">Features:</span> @car.Features</p>
                         <p class="card-text mb-1">
-                            <span class="fw-bold">Manufacturer:</span> @car.Manufacturer
-                        </p>
-                        <p class="card-text mb-1">
-                            <span class="fw-bold">Year:</span> @car.Year
-                        </p>
-                        <p class="card-text mb-1">
-                            <span class="fw-bold">Transmission:</span> @car.TransmissionType
-                        </p>
-                        <p class="card-text mb-1">
-                            <span class="fw-bold">Seating:</span> @car.SeatingCapacity
+                            <span class="badge @(car.IsAvailable ? "bg-success" : "bg-danger")">
+                                @(car.IsAvailable ? "Available" : "Booked")
+                            </span>
                         </p>
                         <p class="card-text mb-0 text-success fw-bold">
                             Rs. @car.PricePerDay.ToString("N2") / Day
@@ -88,5 +89,14 @@
 
     .object-fit-cover {
         object-fit: cover;
+    }
+
+    .card-title {
+        font-weight: bold;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.6rem;
     }
 </style>

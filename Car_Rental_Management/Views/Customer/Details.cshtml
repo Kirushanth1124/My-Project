@@ -1,0 +1,21 @@
+﻿@model Car_Rental_Management.Models.Customer
+@{
+    ViewData["Title"] = "Customer Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h3 class="text-center text-primary mb-3">Customer Details</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>ID:</strong> @Model.CustomerId</p>
+            <p><strong>Username:</strong> @Model.Username</p>
+            <p><strong>Email:</strong> @Model.Email</p>
+            <p><strong>Phone Number:</strong> @Model.PhoneNumber</p>
+            <p><strong>Role:</strong> @Model.Role</p>
+        </div>
+    </div>
+
+    <a href="@Url.Action("AdminCustomers", "Customer")" class="btn btn-secondary mt-3">⬅ Back to Customers</a>
+</div>

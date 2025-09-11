@@ -32,7 +32,13 @@ namespace Car_Rental_Management.Controllers
                     TransmissionType = c.TransmissionType,
                     SeatingCapacity = c.SeatingCapacity,
                     PricePerDay = c.PricePerDay,
-                    ImageName = c.ImageName
+                    ImageName = c.ImageName,
+                    CarType = c.CarType,
+                    FuelType = c.FuelType,
+                    IsAvailable = c.IsAvailable,
+                    Color = c.Color,
+                    Location = c.Location,
+                    Features = c.Features
                 }).ToListAsync();
 
             return View(cars);
@@ -58,7 +64,13 @@ namespace Car_Rental_Management.Controllers
                     Year = model.Year,
                     TransmissionType = model.TransmissionType,
                     SeatingCapacity = model.SeatingCapacity,
-                    PricePerDay = model.PricePerDay
+                    PricePerDay = model.PricePerDay,
+                    CarType = model.CarType,
+                    FuelType = model.FuelType,
+                    IsAvailable = model.IsAvailable,
+                    Color = model.Color,
+                    Location = model.Location,
+                    Features = model.Features
                 };
 
                 // Save uploaded image
@@ -90,7 +102,6 @@ namespace Car_Rental_Management.Controllers
                 _db.CarModels.Add(carModel);
                 await _db.SaveChangesAsync();
 
-                // Redirect after POST (PRG pattern)
                 return RedirectToAction(nameof(Index));
             }
 
@@ -114,7 +125,13 @@ namespace Car_Rental_Management.Controllers
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
                 PricePerDay = car.PricePerDay,
-                ImageName = car.ImageName
+                ImageName = car.ImageName,
+                CarType = car.CarType,
+                FuelType = car.FuelType,
+                IsAvailable = car.IsAvailable,
+                Color = car.Color,
+                Location = car.Location,
+                Features = car.Features
             };
 
             return View(vm);
@@ -138,6 +155,12 @@ namespace Car_Rental_Management.Controllers
                 car.TransmissionType = vm.TransmissionType;
                 car.SeatingCapacity = vm.SeatingCapacity;
                 car.PricePerDay = vm.PricePerDay;
+                car.CarType = vm.CarType;
+                car.FuelType = vm.FuelType;
+                car.IsAvailable = vm.IsAvailable;
+                car.Color = vm.Color;
+                car.Location = vm.Location;
+                car.Features = vm.Features;
 
                 if (CarImage != null && CarImage.Length > 0)
                 {
@@ -186,7 +209,13 @@ namespace Car_Rental_Management.Controllers
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
                 PricePerDay = car.PricePerDay,
-                ImageName = car.ImageName
+                ImageName = car.ImageName,
+                CarType = car.CarType,
+                FuelType = car.FuelType,
+                IsAvailable = car.IsAvailable,
+                Color = car.Color,
+                Location = car.Location,
+                Features = car.Features
             };
 
             return View(vm);
@@ -224,7 +253,13 @@ namespace Car_Rental_Management.Controllers
                 TransmissionType = car.TransmissionType,
                 SeatingCapacity = car.SeatingCapacity,
                 PricePerDay = car.PricePerDay,
-                ImageName = car.ImageName
+                ImageName = car.ImageName,
+                CarType = car.CarType,
+                FuelType = car.FuelType,
+                IsAvailable = car.IsAvailable,
+                Color = car.Color,
+                Location = car.Location,
+                Features = car.Features
             };
 
             return View(vm);

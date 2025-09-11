@@ -9,30 +9,93 @@
     Book @Model.Manufacturer @Model.ModelName (@Model.Year)
 </h2>
 
-<div class="card shadow-lg p-4 mx-auto" style="max-width: 600px; border-radius: 15px;">
-    <form asp-action="BookCar" method="post">
-        <input type="hidden" asp-for="CarModelId" />
+<div class="card shadow-lg p-4 mx-auto" style="max-width: 650px; border-radius: 15px;">
+    <div class="text-center mb-4">
+        <img src="~/Images/cars/@(string.IsNullOrEmpty(Model.ImageName) ? "default-car.jpg" : Model.ImageName)"
+             alt="@Model.ModelName"
+             class="img-thumbnail"
+             style="max-width:300px;" />
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Car</label>
-            <input class="form-control"
-                   value="@($"{Model.Manufacturer} {Model.ModelName} ({Model.Year})")"
-                   disabled />
+    <dl class="row mb-3">
+        <dt class="col-sm-4">Type</dt>
+        <dd class="col-sm-8">@Model.CarType</dd>
+
+        <dt class="col-sm-4">Fuel</dt>
+        <dd class="col-sm-8">@Model.FuelType</dd>
+
+        <dt class="col-sm-4">Color</dt>
+        <dd class="col-sm-8">@Model.Color</dd>
+
+        <dt class="col-sm-4">Transmission</dt>
+        <dd class="col-sm-8">@Model.TransmissionType</dd>
+
+        <dt class="col-sm-4">Seating</dt>
+        <dd class="col-sm-8">@Model.SeatingCapacity</dd>
+
+        <dt class="col-sm-4">Price/Day</dt>
+        <dd class="col-sm-8 text-success">Rs. @Model.PricePerDay.ToString("N2")</dd>
+
+        <dt class="col-sm-4">Location</dt>
+        <dd class="col-sm-8">@Model.Location</dd>
+
+        @if (!string.IsNullOrEmpty(Model.Features))
+        {
+            <dt class="col-sm-4">Features</dt>
+            <dd class="col-sm-8">
+                @foreach (var feature in Model.Features.Split(','))
+                {
+                    <span class="badge bg-info text-dark me-1">@feature.Trim()</span>
+                }
+            </dd>
+        }
+
+        <dt class="col-sm-4">Availability</dt>
+        <dd class="col-sm-8">
+            @if (Model.IsAvailable)
+            {
+                <span class="badge bg-success">Available</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">Booked</span>
+            }
+        </dd>
+    </dl>
+
+    @if (Model.IsAvailable)
+    {
+        <form asp-action="BookCar" method="post" id="bookingForm">
+            <input type="hidden" asp-for="CarModelId" />
+
+            <div class="mb-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="startDate" class="form-control" required
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">End Date</label>
+                <input type="date" name="endDate" class="form-control" required
+                       min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Total Price</label>
+                <input type="text" id="totalPrice" class="form-control" readonly value="Rs. 0.00" />
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Confirm Booking</button>
+            <a asp-action="ViewCars" class="btn btn-secondary w-100 mt-2">Cancel</a>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-danger text-center mt-3">
+            Sorry, this car is not available for booking.
         </div>
-
-        <div class="mb-3">
-            <label class="form-label">Start Date</label>
-            <input type="date" name="startDate" class="form-control" required />
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">End Date</label>
-            <input type="date" name="endDate" class="form-control" required />
-        </div>
-
-        <button type="submit" class="btn btn-primary">Confirm Booking</button>
-        <a asp-action="ViewCars" class="btn btn-secondary ms-2">Cancel</a>
-    </form>
+        <a asp-action="ViewCars" class="btn btn-secondary w-100 mt-2">Back to Cars</a>
+    }
 
     @if (!ViewData.ModelState.IsValid)
     {
@@ -47,9 +110,33 @@
     }
 </div>
 
+<!-- Scripts for live total price calculation -->
+@section Scripts {
+    <script>
+        const pricePerDay = @Model.PricePerDay;
+        const startInput = document.querySelector('input[name="startDate"]');
+        const endInput = document.querySelector('input[name="endDate"]');
+        const totalPriceField = document.getElementById('totalPrice');
+
+        function updateTotalPrice() {
+            const startDate = new Date(startInput.value);
+            const endDate = new Date(endInput.value);
+
+            if (startDate && endDate && endDate > startDate) {
+                const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+                totalPriceField.value = `Rs. ${(days * pricePerDay).toFixed(2)}`;
+            } else {
+                totalPriceField.value = 'Rs. 0.00';
+            }
+        }
+
+        startInput.addEventListener('change', updateTotalPrice);
+        endInput.addEventListener('change', updateTotalPrice);
+    </script>
+}
+
 <style>
     .card {
-
         transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
@@ -57,4 +144,10 @@
             transform: translateY(-5px);
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
         }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.5em 0.75em;
+        border-radius: 0.5rem;
+    }
 </style>

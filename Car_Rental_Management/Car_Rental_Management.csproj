@@ -7,15 +7,28 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Images\Cars\" />
+    <Content Remove="wwwroot\Images\Cars\Home.jpg" />
+    <Content Remove="wwwroot\Images\Cars\LamboRed.jpg" />
+    <Content Remove="wwwroot\Images\Cars\Thumbs.db" />
+    <Content Remove="wwwroot\Images\Thumbs.db" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Models\Booking\" />
     <Folder Include="Models\Car\" />
     <Folder Include="Models\User\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.8" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.8">
+    <None Include="wwwroot\Images\Cars\Home.jpg" />
+    <None Include="wwwroot\Images\Cars\LamboRed.jpg" />
+    <None Include="wwwroot\Images\Cars\Thumbs.db" />
+    <None Include="wwwroot\Images\Thumbs.db" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.9">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

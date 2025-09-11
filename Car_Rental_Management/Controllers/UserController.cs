@@ -45,14 +45,36 @@ namespace Car_Rental_Management.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(User user)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                _context.Add(user);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return View(user);
             }
-            return View(user);
+
+            // Check if Username or Email already exists
+            var exists = await _context.Users
+                .AnyAsync(u => u.Username == user.Username || u.Email == user.Email);
+            if (exists)
+            {
+                ViewBag.Error = "Username or Email already exists!";
+                return View(user);
+            }
+
+            try
+            {
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "Error creating user: " + ex.Message;
+                return View(user);
+            }
+
+            TempData["SuccessMessage"] = "User created successfully!";
+            return RedirectToAction(nameof(Index));
         }
+
+
 
         // GET: User/Edit/5
         public async Task<IActionResult> Edit(int id)

@@ -5,23 +5,23 @@ namespace Car_Rental_Management.Models
     public class Customer
     {
         [Key]
-        [Required]
-        public int CustomerId { get; set; }  // ✅ Primary Key
-        [Required (ErrorMessage ="Name Is required")]
+        public int CustomerId { get; set; }
 
-        public string Name { get; set; }
-        [Required(ErrorMessage = "E-mail Is required")]
+        [Required(ErrorMessage = "Username is required")]
+        [StringLength(50, ErrorMessage = "Username cannot exceed 50 characters")]
+        public string Username { get; set; }
 
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid Email Address")]
         public string Email { get; set; }
-        [Required(ErrorMessage = "Password Is required")]
 
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
         public string Password { get; set; }
-        [Required(ErrorMessage = "Phone Number Is required")]
 
+        [Phone(ErrorMessage = "Invalid phone number")]
         public string PhoneNumber { get; set; }
 
-        // Add navigation properties if needed
-        public ICollection<Booking> Bookings { get; set; }
+        public string Role { get; set; } = "Customer";
     }
-
 }

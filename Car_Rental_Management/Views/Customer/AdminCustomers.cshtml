@@ -1,0 +1,39 @@
+﻿@model List<Car_Rental_Management.Models.Customer>
+@{
+    ViewData["Title"] = "Registered Customers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-primary mb-4">Registered Customers</h2>
+
+    <table class="table table-bordered table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Role</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.CustomerId</td>
+                    <td>@c.Username</td>
+                    <td>@c.Email</td>
+                    <td>@c.PhoneNumber</td>
+                    <td>@c.Role</td>
+                    <td>
+                        <a href="@Url.Action("Details", "Customer", new { id = c.CustomerId })" class="btn btn-sm btn-primary">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
