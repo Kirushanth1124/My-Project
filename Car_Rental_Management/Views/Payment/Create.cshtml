@@ -1,47 +1,90 @@
 ﻿@model Car_Rental_Management.Models.Payment
+
 @{
-    ViewData["Title"] = "Create Payment";
+    ViewData["Title"] = "Payment";
+    Layout = "_CustomerLayout"; // Using your customer layout
 }
 
-<h2 class="text-primary mb-4">Payment</h2>
+<h2 class="text-primary mb-4 text-center">Payment</h2>
 
-<form asp-action="Create" method="post">
-    <input type="hidden" asp-for="BookingId" />
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <!-- Hidden Booking Id -->
+                    <input type="hidden" asp-for="BookingId" />
 
-    <div class="mb-3">
-        <label asp-for="Amount" class="form-label"></label>
-        <input asp-for="Amount" class="form-control" readonly />
-        <span asp-validation-for="Amount" class="text-danger"></span>
+                    <!-- Amount -->
+                    <div class="mb-3">
+                        <label asp-for="Amount" class="form-label fw-bold">Amount (Rs.)</label>
+                        <input asp-for="Amount" class="form-control" readonly />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mb-3">
+                        <label asp-for="PaymentMethod" class="form-label fw-bold">Payment Method</label>
+                        <select asp-for="PaymentMethod" class="form-select" required>
+                            <option value="">-- Select Payment Method --</option>
+                            <option>Credit Card</option>
+                            <option>Debit Card</option>
+                            <option>Cash</option>
+                            <option>UPI</option>
+                            <option>Net Banking</option>
+                        </select>
+                        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                    </div>
+
+                    <!-- Payment Date -->
+                    <div class="mb-3">
+                        <label asp-for="PaymentDate" class="form-label fw-bold">Payment Date & Time</label>
+                        <input asp-for="PaymentDate" class="form-control" type="datetime-local"
+                               value="@Model.PaymentDate.ToString("yyyy-MM-ddTHH:mm")" required />
+                        <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- Card Details (optional, show only for card payments) -->
+                    <div id="cardDetails" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Card Number</label>
+                            <input type="text" class="form-control" placeholder="XXXX-XXXX-XXXX-XXXX" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Expiry Date</label>
+                            <input type="month" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">CVV</label>
+                            <input type="password" class="form-control" maxlength="3" />
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success me-2">Pay Now</button>
+                        <a asp-action="ViewCars" asp-controller="Customer" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="PaymentMethod" class="form-label"></label>
-        <select asp-for="PaymentMethod" class="form-select" required>
-            <option value="">-- Select Payment Method --</option>
-            <option>Credit Card</option>
-            <option>Debit Card</option>
-            <option>Cash</option>
-            <option>UPI</option>
-            <option>Net Banking</option>
-        </select>
-        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="PaymentDate" class="form-label"></label>
-        <input asp-for="PaymentDate" class="form-control" type="datetime-local"
-               value="@Model.PaymentDate.ToString("yyyy-MM-ddTHH:mm")" />
-        <span asp-validation-for="PaymentDate" class="text-danger"></span>
-    </div>
-
-    <div class="text-end">
-        <button type="submit" class="btn btn-success">Pay Now</button>
-        <a asp-action="ViewCars" asp-controller="Customer" class="btn btn-secondary">Cancel</a>
-    </div>
-</form>
+</div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <script>
+        // Show card details only for Credit or Debit Card
+        const paymentSelect = document.querySelector('select[name="PaymentMethod"]');
+        const cardDetailsDiv = document.getElementById('cardDetails');
+
+        paymentSelect.addEventListener('change', function () {
+            if (this.value === "Credit Card" || this.value === "Debit Card") {
+                cardDetailsDiv.style.display = "block";
+            } else {
+                cardDetailsDiv.style.display = "none";
+            }
+        });
+    </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 }

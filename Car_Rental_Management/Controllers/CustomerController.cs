@@ -1,5 +1,6 @@
 ﻿using Car_Rental_Management.Data;
 using Car_Rental_Management.Models;
+using Car_Rental_Management.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -22,10 +23,7 @@ namespace Car_Rental_Management.Controllers
         }
 
         // ===== Helper: Get logged-in customer ID =====
-        private int? GetLoggedInCustomerId()
-        {
-            return HttpContext.Session.GetInt32("CustomerId");
-        }
+        private int? GetLoggedInCustomerId() => HttpContext.Session.GetInt32("CustomerId");
 
         // ===== Password Hashing =====
         private string HashPassword(string password)
@@ -38,7 +36,7 @@ namespace Car_Rental_Management.Controllers
             }
         }
 
-        // ===== Dashboard (Customer) =====
+        // ===== Dashboard =====
         [HttpGet]
         public IActionResult Index()
         {
@@ -48,11 +46,10 @@ namespace Car_Rental_Management.Controllers
             return View();
         }
 
-        // ===== GET: Register =====
+        // ===== Register =====
         [HttpGet]
         public IActionResult Register() => View();
 
-        // ===== POST: Register =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(Customer customer)
@@ -74,21 +71,17 @@ namespace Car_Rental_Management.Controllers
             HttpContext.Session.SetString("CustomerName", customer.Username);
 
             TempData["SuccessMessage"] = "Registration successful!";
-            return RedirectToAction("ViewCars", "Customer");
+            return RedirectToAction("ViewCars");
         }
 
-        // ===== GET: Login =====
+        // ===== Login =====
         [HttpGet]
         public IActionResult Login() => View();
 
-        // ===== POST: Login =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(string email, string password)
         {
-            email = email?.Trim();
-            password = password?.Trim();
-
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
                 ViewBag.Error = "Please enter both email and password.";
@@ -96,7 +89,7 @@ namespace Car_Rental_Management.Controllers
             }
 
             string hashedPassword = HashPassword(password);
-            var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Email == email && c.Password == hashedPassword);
+            var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Email == email.Trim() && c.Password == hashedPassword);
 
             if (customer == null)
             {
@@ -107,7 +100,7 @@ namespace Car_Rental_Management.Controllers
             HttpContext.Session.SetInt32("CustomerId", customer.CustomerId);
             HttpContext.Session.SetString("CustomerName", customer.Username);
 
-            return RedirectToAction("ViewCars", "Customer");
+            return RedirectToAction("ViewCars");
         }
 
         // ===== Logout =====
@@ -118,7 +111,7 @@ namespace Car_Rental_Management.Controllers
             return RedirectToAction("Login", "Account");
         }
 
-        // ===== View All Cars (with Search/Filter) =====
+        // ===== View Available Cars (with filters) =====
         [HttpGet]
         public async Task<IActionResult> ViewCars(
             string model,
@@ -130,45 +123,56 @@ namespace Car_Rental_Management.Controllers
             DateTime? startDate,
             DateTime? endDate)
         {
-            if (GetLoggedInCustomerId() == null)
-                return RedirectToAction("Login", "Account");
-
             var carsQuery = _db.CarModels.AsQueryable();
 
             if (!string.IsNullOrEmpty(model))
                 carsQuery = carsQuery.Where(c => c.ModelName.Contains(model.Trim()));
-
             if (!string.IsNullOrEmpty(brand))
                 carsQuery = carsQuery.Where(c => c.Manufacturer.Contains(brand.Trim()));
-
             if (!string.IsNullOrEmpty(type))
                 carsQuery = carsQuery.Where(c => c.CarType.Contains(type.Trim()));
-
             if (!string.IsNullOrEmpty(fuel))
                 carsQuery = carsQuery.Where(c => c.FuelType.Contains(fuel.Trim()));
-
             if (!string.IsNullOrEmpty(transmission))
                 carsQuery = carsQuery.Where(c => c.TransmissionType.Contains(transmission.Trim()));
-
             if (maxPrice.HasValue)
                 carsQuery = carsQuery.Where(c => c.PricePerDay <= maxPrice.Value);
 
-            // Optional: filter by availability based on bookings & start/end date
-            if (startDate.HasValue && endDate.HasValue)
+            var cars = await carsQuery.ToListAsync();
+
+            // Mark availability
+            foreach (var car in cars)
             {
-                carsQuery = carsQuery.Where(c => !_db.Bookings.Any(b =>
-                    b.CarModelId == c.CarModelId &&
-                    ((startDate.Value >= b.StartDate && startDate.Value < b.EndDate) ||
-                     (endDate.Value > b.StartDate && endDate.Value <= b.EndDate) ||
-                     (startDate.Value <= b.StartDate && endDate.Value >= b.EndDate))
-                ));
+                if (startDate.HasValue && endDate.HasValue)
+                {
+                    carsQuery = carsQuery.Where(c => !_db.Bookings.Any(b =>
+                        b.CarModelId == c.CarModelId &&
+                        !b.IsCanceled &&
+                        ((startDate.Value >= b.StartDate && startDate.Value < b.EndDate) ||
+                         (endDate.Value > b.StartDate && endDate.Value <= b.EndDate) ||
+                         (startDate.Value <= b.StartDate && endDate.Value >= b.EndDate))
+                    ));
+                }
+
             }
 
-            var cars = await carsQuery.ToListAsync();
-            return View(cars);
+            var viewModel = new CarFilterViewModel
+            {
+                Model = model,
+                Brand = brand,
+                Type = type,
+                Fuel = fuel,
+                Transmission = transmission,
+                MaxPrice = maxPrice,
+                StartDate = startDate,
+                EndDate = endDate,
+                Cars = await carsQuery.ToListAsync()
+            };
+
+            return View(viewModel);
         }
 
-        // ===== GET: Book Car =====
+        // ===== Book Car =====
         [HttpGet]
         public async Task<IActionResult> BookCar(int? id)
         {
@@ -176,14 +180,12 @@ namespace Car_Rental_Management.Controllers
                 return RedirectToAction("Login", "Account");
 
             if (id == null) return NotFound();
-
             var car = await _db.CarModels.FindAsync(id);
             if (car == null) return NotFound();
 
             return View(car);
         }
 
-        // ===== POST: Book Car =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookCar(int id, DateTime startDate, DateTime endDate)
@@ -198,28 +200,32 @@ namespace Car_Rental_Management.Controllers
             if (startDate < DateTime.Today)
             {
                 TempData["Error"] = "Start date cannot be in the past.";
-                return View(car);
+                return RedirectToAction("ViewCars");
             }
 
             if (endDate <= startDate)
             {
                 TempData["Error"] = "End date must be after start date.";
-                return View(car);
+                return RedirectToAction("ViewCars");
             }
 
-            bool isBooked = _db.Bookings.Any(b =>
+            // ==== CHECK IF CAR IS ALREADY BOOKED ====
+            if (_db.Bookings.Any(b =>
                 b.CarModelId == id &&
                 ((startDate >= b.StartDate && startDate < b.EndDate) ||
                  (endDate > b.StartDate && endDate <= b.EndDate) ||
-                 (startDate <= b.StartDate && endDate >= b.EndDate))
-            );
-
-            if (isBooked)
+                 (startDate <= b.StartDate && endDate >= b.EndDate))))
             {
                 TempData["Error"] = "This car is already booked for the selected dates.";
-                return View(car);
+                // Redirect to ViewCars and preserve the selected dates
+                return RedirectToAction("ViewCars", new
+                {
+                    startDate = startDate.ToString("yyyy-MM-dd"),
+                    endDate = endDate.ToString("yyyy-MM-dd")
+                });
             }
 
+            // ==== IF AVAILABLE, CREATE BOOKING ====
             int days = (endDate - startDate).Days;
             var booking = new Booking
             {
@@ -235,6 +241,7 @@ namespace Car_Rental_Management.Controllers
 
             return RedirectToAction("Create", "Payment", new { bookingId = booking.BookingId, amount = booking.TotalPrice });
         }
+
 
         // ===== My Bookings =====
         [HttpGet]
@@ -266,11 +273,28 @@ namespace Car_Rental_Management.Controllers
                 .FirstOrDefaultAsync(b => b.BookingId == id && b.CustomerId == customerId);
 
             if (booking == null) return NotFound();
-
             return View(booking);
         }
 
-        // ======================= ADMIN SIDE =======================
+        // ===== Compare Cars (POST now!) =====
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompareCars(int[] compareCarIds)
+        {
+            if (compareCarIds == null || compareCarIds.Length < 2)
+            {
+                TempData["Error"] = "Please select at least 2 cars to compare.";
+                return RedirectToAction("ViewCars");
+            }
+
+            var carsToCompare = await _db.CarModels
+                .Where(c => compareCarIds.Contains(c.CarModelId))
+                .ToListAsync();
+
+            return View(carsToCompare);
+        }
+
+        // ===== Admin: List Customers =====
         [HttpGet]
         public async Task<IActionResult> AdminCustomers()
         {
@@ -278,6 +302,7 @@ namespace Car_Rental_Management.Controllers
             return View(customers);
         }
 
+        // ===== Admin: Customer Details =====
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -285,6 +310,33 @@ namespace Car_Rental_Management.Controllers
             if (customer == null) return NotFound();
 
             return View(customer);
+
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelBooking(int bookingId)
+        {
+            var customerId = GetLoggedInCustomerId();
+            if (customerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var booking = await _db.Bookings
+                .FirstOrDefaultAsync(b => b.BookingId == bookingId && b.CustomerId == customerId);
+
+            if (booking == null)
+                return NotFound();
+
+            booking.IsCanceled = true;
+
+            // Optional: refund logic
+            if (booking.IsPaid)
+                booking.IsRefunded = true;
+
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = "Booking canceled successfully!";
+            return RedirectToAction("MyBookings");
+        }
+
     }
 }

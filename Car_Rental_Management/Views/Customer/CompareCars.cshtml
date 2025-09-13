@@ -1,0 +1,134 @@
+﻿@model IEnumerable<Car_Rental_Management.Models.CarModel>
+
+@{
+    ViewData["Title"] = "Compare Cars";
+    Layout = "_CustomerLayout";
+}
+
+<div class="container py-5">
+    <h2 class="text-center mb-4 text-primary">Car Comparison</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center">No cars selected for comparison.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Feature</th>
+                        @foreach (var car in Model)
+                        {
+                            <th>@car.Manufacturer @car.ModelName (@car.Year)</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Type</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.CarType</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Fuel</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.FuelType</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Transmission</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.TransmissionType</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Seating Capacity</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.SeatingCapacity</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Price/Day</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>Rs. @car.PricePerDay.ToString("N2")</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Color</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.Color</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Location</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>@car.Location</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Features</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>
+                                @if (!string.IsNullOrEmpty(car.Features))
+                                {
+                                    @foreach (var feature in car.Features.Split(','))
+                                    {
+                                        <span class="badge bg-info text-dark m-1">@feature.Trim()</span>
+                                    }
+                                }
+                            </td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Action</td>
+                        @foreach (var car in Model)
+                        {
+                            <td>
+                                @if (car.IsAvailable)
+                                {
+                                    <a asp-controller="Customer" asp-action="BookCar" asp-route-id="@car.CarModelId"
+                                       class="btn btn-success btn-sm">Book Now</a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary btn-sm" disabled>Not Available</button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    table th, table td {
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35em 0.5em;
+        border-radius: 0.4rem;
+    }
+
+    td {
+        transition: background 0.3s;
+    }
+
+        td.diff {
+            background-color: #ffe0e0; /* light red */
+        }
+</style>

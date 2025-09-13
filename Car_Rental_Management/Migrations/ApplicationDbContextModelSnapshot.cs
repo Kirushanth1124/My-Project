@@ -72,6 +72,15 @@ namespace Car_Rental_Management.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsCanceled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRefunded")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -265,6 +274,9 @@ namespace Car_Rental_Management.Migrations
 
                     b.HasKey("PaymentId");
 
+                    b.HasIndex("BookingId")
+                        .IsUnique();
+
                     b.ToTable("Payments", (string)null);
                 });
 
@@ -363,6 +375,22 @@ namespace Car_Rental_Management.Migrations
                         .IsRequired();
 
                     b.Navigation("CarModel");
+                });
+
+            modelBuilder.Entity("Car_Rental_Management.Models.Payment", b =>
+                {
+                    b.HasOne("Car_Rental_Management.Models.Booking", "Booking")
+                        .WithOne("Payment")
+                        .HasForeignKey("Car_Rental_Management.Models.Payment", "BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("Car_Rental_Management.Models.Booking", b =>
+                {
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Car_Rental_Management.Models.Car", b =>

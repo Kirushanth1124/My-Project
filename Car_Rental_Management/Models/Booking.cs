@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Car_Rental_Management.Models
 {
-    [Table("Bookings")] 
+    [Table("Bookings")]
     public class Booking
     {
         [Key]
@@ -25,10 +25,17 @@ namespace Car_Rental_Management.Models
         public DateTime EndDate { get; set; }
 
         [Required]
-        [Column(TypeName = "decimal(18,2)")] 
+        [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }
 
+        // Track payment and cancellation
+        public bool IsPaid { get; set; } = false;
+        public bool IsCanceled { get; set; } = false;  // ✅ new property
+        public bool IsRefunded { get; set; } = false;  // optional
+
+        // Navigation properties
         public virtual CarModel CarModel { get; set; }
         public virtual Customer Customer { get; set; }
+        public virtual Payment Payment { get; set; }
     }
 }

@@ -10,89 +10,109 @@
 </head>
 <body>
     <header>
-    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar shadow-sm">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold text-white animate__animated animate__fadeInLeft" asp-area="" asp-controller="Home" asp-action="Index">
-                🚗 Car Rental
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse animate__animated animate__fadeInRight" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-outline-light ms-2 px-3 py-1 fw-semibold shadow-sm nav-button" asp-area="" asp-controller="Account" asp-action="Login">
-                            Login
-                        </a>
-                    </li>
-                </ul>
+        <nav class="navbar navbar-expand-lg navbar-dark custom-navbar shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold text-white animate__animated animate__fadeInLeft" asp-area="" asp-controller="Home" asp-action="Index">
+                    🚗 Universal Car Rental
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse animate__animated animate__fadeInRight" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+
+                        @* Only show Login/Register if NOT Admin *@
+                        @if (!User.IsInRole("Admin"))
+                        {
+                            @if (!User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="btn btn-outline-light ms-2 px-3 py-1 fw-semibold shadow-sm nav-button"
+                                       asp-area="" asp-controller="Account" asp-action="Login">
+                                        Login
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Account" asp-action="Logout">Logout</a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white nav-hover" asp-area="" asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white nav-hover" asp-area="" asp-controller="Account" asp-action="Logout">Logout</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
-        </div>
-    </nav>
-</header>
+        </nav>
+    </header>
 
-<!-- Styles -->
-<style>
-    /* Navbar background gradient */
-    .custom-navbar {
-        background: linear-gradient(90deg, #0d6efd, #6610f2);
-        transition: background 0.5s ease-in-out;
-    }
+    <!-- Styles -->
+    <style>
+        .custom-navbar {
+            background: linear-gradient(90deg, #0d6efd, #6610f2);
+            transition: background 0.5s ease-in-out;
+        }
 
-    /* Navbar Brand */
-    .navbar-brand {
-        font-size: 1.5rem;
-        letter-spacing: 1px;
-    }
+        .navbar-brand {
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
 
-    /* Hover effect for nav links */
-    .nav-hover {
-        position: relative;
-        transition: color 0.3s ease-in-out;
-    }
+        .nav-hover {
+            position: relative;
+            transition: color 0.3s ease-in-out;
+        }
 
-    .nav-hover::after {
-        content: "";
-        position: absolute;
-        bottom: -4px;
-        left: 0;
-        width: 0%;
-        height: 2px;
-        background: #fff;
-        transition: width 0.3s ease-in-out;
-    }
+            .nav-hover::after {
+                content: "";
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                width: 0%;
+                height: 2px;
+                background: #fff;
+                transition: width 0.3s ease-in-out;
+            }
 
-    .nav-hover:hover {
-        color: #ffdf00 !important;
-    }
+            .nav-hover:hover {
+                color: #ffdf00 !important;
+            }
 
-    .nav-hover:hover::after {
-        width: 100%;
-    }
+                .nav-hover:hover::after {
+                    width: 100%;
+                }
 
-    /* Login button hover animation */
-    .nav-button {
-        border-radius: 20px;
-        transition: all 0.3s ease;
-    }
+        .nav-button {
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
 
-    .nav-button:hover {
-        background: #fff;
-        color: #0d6efd !important;
-        transform: translateY(-3px);
-        box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
-    }
-</style>
+            .nav-button:hover {
+                background: #fff;
+                color: #0d6efd !important;
+                transform: translateY(-3px);
+                box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
+            }
+    </style>
 
     <div class="container">
         <main role="main" class="pb-3">
@@ -102,14 +122,13 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2025 - Car_Rental_Management - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - Car_Rental_Management -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @RenderSection("Scripts", required: false)
-
-
 </body>
 </html>

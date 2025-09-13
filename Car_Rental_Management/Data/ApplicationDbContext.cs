@@ -20,6 +20,8 @@ namespace Car_Rental_Management.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Admin> Admins { get; set; }
         public DbSet<Staff> Staffs { get; set; }
+        
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,7 +36,7 @@ namespace Car_Rental_Management.Data
                 .Property(p => p.Amount)
                 .HasColumnType("decimal(18,2)");
 
-            // ✅ Corrected table names
+            // Corrected table names
             modelBuilder.Entity<CarModel>().ToTable("CarModels");  // fixed here
             modelBuilder.Entity<Car>().ToTable("Cars");
             modelBuilder.Entity<Customer>().ToTable("Customers");
